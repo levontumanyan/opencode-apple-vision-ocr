@@ -18,33 +18,40 @@ A V2 `context` session hook inspects the assembled messages right before model d
 4. Replaces each image part with a text part containing verbatim OCR and top labels.
 5. Wraps the result as **untrusted data** so instructions inside a screenshot cannot hijack the model.
 
-Models that already accept image input pass through untouched. The hook catches all errors and silently no-ops, so it cannot break a turn.
+By default (`mode: "text-only"`), models that already accept image input pass through untouched. The hook catches all errors and silently no-ops, so it cannot break a turn.
 
 ## Install
 
 Requires macOS, OpenCode V2, and `npx` on `PATH`. The first OCR call fetches the small `macos-vision-mcp` npm package (not a model); later calls are local and take ~1–2 seconds.
 
-Enable it by symlinking into OpenCode's plugin discovery directory:
-
-```sh
-ln -s /path/to/opencode-apple-vision-ocr/src/index.js \
-  ~/.config/opencode/plugins/vision-paste.js
-```
-
-Or use a config entry to pass options (local paths must be directories):
+Add a config entry to `opencode.json(c)` (recommended — options are only available this way, and configured local paths must be directories):
 
 ```jsonc
 {
 	"plugins": [
 		{
 			"package": "/path/to/opencode-apple-vision-ocr",
-			"options": { "classify": false }
+			"options": {
+				"mode": "text-only"
+			}
 		}
 	]
 }
 ```
 
-Disable with `rm ~/.config/opencode/plugins/vision-paste.js`.
+Alternatively, symlink the file into OpenCode's plugin discovery directory (no options can be passed this way):
+
+```sh
+ln -s /path/to/opencode-apple-vision-ocr/src/index.js \
+  ~/.config/opencode/plugins/vision-paste.js
+```
+
+Disable the config entry by removing it, or add `"-opencode-vision-paste"` to `plugins`. For a discovery symlink, use `rm ~/.config/opencode/plugins/vision-paste.js`.
+
+## Options
+
+- `mode` — `"text-only"` (default) runs OCR only for models whose advertised input capabilities do **not** include `image`. `"all"` forces OCR for every model, including vision-capable ones — useful for privacy (raw pixels never leave the Mac) or saving image tokens on screenshots, at the cost of losing native semantic vision. Change it in the config entry above.
+- `classify` — set `false` to skip Apple Vision labels and run OCR only.
 
 ## Use
 

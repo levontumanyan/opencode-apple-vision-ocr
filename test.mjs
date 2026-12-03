@@ -113,8 +113,8 @@ async function main() {
 	console.log(`parallel images: PASS (peak ${maxActive})`);
 
 	const hooks = {};
-	const fakeContext = (models) => ({
-		options: {},
+	const fakeContext = (models, options = {}) => ({
+		options,
 		model: { list: async () => ({ location: { directory: "/tmp" }, data: models }) },
 		session: {
 			hook: async (name, callback) => {
@@ -131,8 +131,21 @@ async function main() {
 		},
 	];
 	await hooks.context({ model: { providerID: "openai", id: "vision-model" }, messages: skipped });
-	assert.equal(skipped[0].content[0].type, "media", "image-capable models must pass through unchanged");
-	console.log("image-capable skip: PASS");
+	assert.equal(skipped[0].content[0].type, "media", "image-capable models must pass through unchanged in text-only mode");
+	console.log("image-capable skip (text-only mode): PASS");
+
+	await plugin.setup(
+		fakeContext([{ providerID: "openai", id: "vision-model", capabilities: { input: ["text", "image"] } }], { mode: "all" }),
+	);
+	const forced = [
+		{
+			role: "user",
+			content: [{ type: "media", media: { source: { type: "base64", data: "AAAA", mediaType: "image/png" } } }],
+		},
+	];
+	await hooks.context({ model: { providerID: "openai", id: "vision-model" }, messages: forced });
+	assert.equal(forced[0].content[0].type, "text", "all mode must OCR images for image-capable models too");
+	console.log("image-capable transform (all mode): PASS");
 
 	await plugin.setup(fakeContext([{ providerID: "text", id: "text-only", capabilities: { input: ["text"] } }]));
 	const transformed = [

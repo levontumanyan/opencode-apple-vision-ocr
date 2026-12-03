@@ -304,7 +304,8 @@ export default {
 	async setup(ctx) {
 		const cache = createFileCache();
 		const classify = ctx.options?.classify !== false;
-		log({ event: "setup", classify });
+		const mode = ctx.options?.mode === "all" ? "all" : "text-only";
+		log({ event: "setup", classify, mode });
 
 		const transform = async (event) => {
 			const started = performance.now();
@@ -316,16 +317,16 @@ export default {
 				const active = models.find(
 					(m) => m?.providerID === event?.model?.providerID && m?.id === event?.model?.id,
 				);
-				if (active?.capabilities?.input?.includes("image")) {
-					log({ event: "hook", model, action: "skip-image-capable", ms: elapsed() });
-					debug(`skip: ${model} supports images`);
+				if (mode === "text-only" && active?.capabilities?.input?.includes("image")) {
+					log({ event: "hook", model, action: "skip-image-capable", ms: elapsed(), mode });
+					debug(`skip: ${model} supports images (mode: text-only)`);
 					return;
 				}
 				const count = await transformMessages(event?.messages, {
 					cache,
 					analyze: (bytes, mediaType) => analyzeImage(bytes, mediaType, { classify }),
 				});
-				log({ event: "hook", model, action: count > 0 ? "transformed" : "no-images", count, ms: elapsed() });
+				log({ event: "hook", model, action: count > 0 ? "transformed" : "no-images", count, ms: elapsed(), mode });
 				if (count > 0) debug(`replaced ${count} image part(s) for ${model}`);
 			} catch (error) {
 				log({ event: "hook", model, action: "error", error: error?.message ?? String(error), ms: elapsed() });
