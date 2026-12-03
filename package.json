@@ -1,0 +1,25 @@
+{
+	"name": "opencode-vision-paste",
+	"version": "0.1.0",
+	"description": "OpenCode V2 plugin that replaces pasted images with on-device Apple Vision OCR text for text-only models.",
+	"type": "module",
+	"exports": {
+		".": "./src/index.js"
+	},
+	"scripts": {
+		"test": "node test.mjs"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/levontumanyan/opencode-vision-paste.git"
+	},
+	"keywords": [
+		"opencode",
+		"opencode-plugin",
+		"vision",
+		"ocr",
+		"apple-vision",
+		"macos"
+	]
+}
