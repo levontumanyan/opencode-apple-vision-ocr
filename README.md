@@ -1,4 +1,4 @@
-# opencode-vision-paste
+# opencode-apple-vision-ocr
 
 Paste an image into OpenCode and let a **text-only** model read it. Before each model call, attached images are swapped for text extracted **on-device** with Apple Vision (Live Text OCR + classification). No model download, no API key, no image leaves your Mac.
 
@@ -27,7 +27,7 @@ Requires macOS, OpenCode V2, and `npx` on `PATH`. The first OCR call fetches the
 Enable it by symlinking into OpenCode's plugin discovery directory:
 
 ```sh
-ln -s /path/to/opencode-vision-paste/src/index.js \
+ln -s /path/to/opencode-apple-vision-ocr/src/index.js \
   ~/.config/opencode/plugins/vision-paste.js
 ```
 
@@ -37,7 +37,7 @@ Or use a config entry to pass options (local paths must be directories):
 {
 	"plugins": [
 		{
-			"package": "/path/to/opencode-vision-paste",
+			"package": "/path/to/opencode-apple-vision-ocr",
 			"options": { "classify": false }
 		}
 	]
